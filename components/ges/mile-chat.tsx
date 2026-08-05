@@ -10,7 +10,7 @@ import { PATIENT } from '@/lib/ges/patients'
 import { APPOINTMENTS } from '@/lib/ges/appointments'
 import { mileReply } from '@/lib/mile/reply'
 import { getSuggestions } from '@/lib/mile/suggestions'
-import type { MileMessage } from '@/lib/mile/types'
+import type { MileContext, MileMessage } from '@/lib/mile/types'
 
 export function MileChat({
   messages,
@@ -37,20 +37,38 @@ export function MileChat({
     const value = text.trim()
     if (!value || typing) return
     setInput('')
-    onMessagesChange((prev) => [...prev, { id: `me-${Date.now()}`, from: 'me', text: value }])
+
+    const context: MileContext = {
+      patient: PATIENT,
+      gesCase: CURRENT_CASE,
+      pathology,
+      stage,
+      center,
+      appointments: caseAppointments,
+    }
+
+    const nextMessages: MileMessage[] = [
+      ...messages,
+      { id: `me-${Date.now()}`, from: 'me', text: value },
+    ]
+    onMessagesChange(nextMessages)
     setTyping(true)
-    window.setTimeout(() => {
-      const reply = mileReply(value, {
-        patient: PATIENT,
-        gesCase: CURRENT_CASE,
-        pathology,
-        stage,
-        center,
-        appointments: caseAppointments,
+
+    fetch('/api/mile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: nextMessages }),
+    })
+      .then((res) => res.json())
+      .then((data: { text?: string; error?: boolean }) => {
+        const reply = data.text ?? mileReply(value, context)
+        onMessagesChange((prev) => [...prev, { id: `mile-${Date.now()}`, from: 'mile', text: reply }])
       })
-      onMessagesChange((prev) => [...prev, { id: `mile-${Date.now()}`, from: 'mile', text: reply }])
-      setTyping(false)
-    }, 900)
+      .catch(() => {
+        const reply = mileReply(value, context)
+        onMessagesChange((prev) => [...prev, { id: `mile-${Date.now()}`, from: 'mile', text: reply }])
+      })
+      .finally(() => setTyping(false))
   }
 
   return (
