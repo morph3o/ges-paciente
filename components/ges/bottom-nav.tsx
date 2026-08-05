@@ -10,7 +10,7 @@ type Item = { id: Tab; label: string; icon: typeof Home }
 
 const LEFT: Item[] = [
   { id: 'inicio', label: 'Inicio', icon: Home },
-  { id: 'agenda', label: 'Agendar', icon: CalendarDays },
+  { id: 'agenda', label: 'Citas', icon: CalendarDays },
 ]
 const RIGHT: Item[] = [
   { id: 'alertas', label: 'Alertas', icon: Bell },
