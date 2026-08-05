@@ -18,10 +18,34 @@ Referencia: `docs/superpowers/specs/2026-08-05-generalizacion-modelo-patologias-
 - Vitest se usa solo para `lib/ges/**` (capa de datos/lógica pura); no se agrega React Testing Library ni tests de componentes en esta iteración.
 - `lib/ges-data.ts` se elimina recién en la última tarea, una vez todos los componentes migraron a `lib/ges/*`, para que el repo compile en cada paso intermedio.
 - Archivos dentro de `lib/ges/` usan imports relativos entre sí (`./types`, `../types`, etc.); los componentes en `app/` y `components/` siguen usando el alias `@/lib/ges/...`.
+- Todo el trabajo de este plan (Tasks 2-20) se realiza sobre la rama `feature/generalizar-modelo-patologias-ges` creada en la Task 1, no directamente sobre `main`.
 
 ---
 
-### Task 1: Crear `lib/ges/types.ts`
+### Task 1: Crear la rama de la feature
+
+**Files:** (ninguno — solo control de versiones)
+
+Todos los commits de las tareas siguientes (Task 2 en adelante) deben quedar en esta rama.
+
+- [ ] **Step 1: Verificar el estado del repositorio**
+
+Run: `git status --short`
+Expected: no hay cambios sin commitear relacionados al trabajo de este plan (pueden aparecer `next-env.d.ts` y `package-lock.json` como archivos sin seguimiento preexistentes; no forman parte de este plan y no se tocan en él).
+
+- [ ] **Step 2: Crear y cambiar a la rama de la feature**
+
+Run: `git checkout -b feature/generalizar-modelo-patologias-ges`
+Expected: `Switched to a new branch 'feature/generalizar-modelo-patologias-ges'`
+
+- [ ] **Step 3: Confirmar que la rama activa es la correcta**
+
+Run: `git branch --show-current`
+Expected: `feature/generalizar-modelo-patologias-ges`
+
+---
+
+### Task 2: Crear `lib/ges/types.ts`
 
 **Files:**
 - Create: `lib/ges/types.ts`
@@ -156,7 +180,7 @@ git commit -m "feat: agregar tipos generalizados para patologías GES"
 
 ---
 
-### Task 2: Configurar Vitest y crear `lib/ges/stages.ts`
+### Task 3: Configurar Vitest y crear `lib/ges/stages.ts`
 
 **Files:**
 - Modify: `package.json` (agregar devDependency `vitest` y script `test`)
@@ -165,7 +189,7 @@ git commit -m "feat: agregar tipos generalizados para patologías GES"
 - Test: `lib/ges/stages.test.ts`
 
 **Interfaces:**
-- Consumes: `StageId` (Task 1, `./types`)
+- Consumes: `StageId` (Task 2, `./types`)
 - Produces: `STAGE_ORDER: StageId[]`, `STAGE_ICONS: Record<StageId, LucideIcon>`, `getStageIndex(id: StageId): number`
 
 - [ ] **Step 1: Instalar Vitest**
@@ -288,14 +312,14 @@ git commit -m "feat: agregar Vitest y taxonomía universal de etapas GES"
 
 ---
 
-### Task 3: Crear `lib/ges/pathologies/colecistectomia.ts`
+### Task 4: Crear `lib/ges/pathologies/colecistectomia.ts`
 
 **Files:**
 - Create: `lib/ges/pathologies/colecistectomia.ts`
 - Test: `lib/ges/pathologies/colecistectomia.test.ts`
 
 **Interfaces:**
-- Consumes: `Pathology` (Task 1, `../types`), `STAGE_ORDER` (Task 2, `../stages`)
+- Consumes: `Pathology` (Task 2, `../types`), `STAGE_ORDER` (Task 3, `../stages`)
 - Produces: `COLECISTECTOMIA: Pathology`
 
 - [ ] **Step 1: Escribir el test que falla**
@@ -523,14 +547,14 @@ git commit -m "feat: migrar datos de Colecistectomía Preventiva al modelo gener
 
 ---
 
-### Task 4: Crear `lib/ges/pathologies/endoprotesis-cadera.ts`
+### Task 5: Crear `lib/ges/pathologies/endoprotesis-cadera.ts`
 
 **Files:**
 - Create: `lib/ges/pathologies/endoprotesis-cadera.ts`
 - Test: `lib/ges/pathologies/endoprotesis-cadera.test.ts`
 
 **Interfaces:**
-- Consumes: `Pathology` (Task 1, `../types`), `STAGE_ORDER` (Task 2, `../stages`)
+- Consumes: `Pathology` (Task 2, `../types`), `STAGE_ORDER` (Task 3, `../stages`)
 - Produces: `ENDOPROTESIS_CADERA: Pathology`
 
 - [ ] **Step 1: Escribir el test que falla**
@@ -749,14 +773,14 @@ git commit -m "feat: agregar datos de Endoprótesis Total de Cadera"
 
 ---
 
-### Task 5: Crear `lib/ges/pathologies/index.ts`
+### Task 6: Crear `lib/ges/pathologies/index.ts`
 
 **Files:**
 - Create: `lib/ges/pathologies/index.ts`
 - Test: `lib/ges/pathologies/index.test.ts`
 
 **Interfaces:**
-- Consumes: `COLECISTECTOMIA` (Task 3, `./colecistectomia`), `ENDOPROTESIS_CADERA` (Task 4, `./endoprotesis-cadera`), `Pathology`/`PathologyId` (Task 1, `../types`), `STAGE_ORDER` (Task 2, `../stages`)
+- Consumes: `COLECISTECTOMIA` (Task 4, `./colecistectomia`), `ENDOPROTESIS_CADERA` (Task 5, `./endoprotesis-cadera`), `Pathology`/`PathologyId` (Task 2, `../types`), `STAGE_ORDER` (Task 3, `../stages`)
 - Produces: `PATHOLOGIES: Record<PathologyId, Pathology>`
 
 - [ ] **Step 1: Escribir el test que falla**
@@ -813,14 +837,14 @@ git commit -m "feat: agregar catálogo PATHOLOGIES"
 
 ---
 
-### Task 6: Crear `lib/ges/patients.ts`
+### Task 7: Crear `lib/ges/patients.ts`
 
 **Files:**
 - Create: `lib/ges/patients.ts`
 - Test: `lib/ges/patients.test.ts`
 
 **Interfaces:**
-- Consumes: `Patient` (Task 1, `./types`)
+- Consumes: `Patient` (Task 2, `./types`)
 - Produces: `PATIENT: Patient`
 
 - [ ] **Step 1: Escribir el test que falla**
@@ -888,14 +912,14 @@ git commit -m "feat: agregar PATIENT con datos de contacto y contacto de emergen
 
 ---
 
-### Task 7: Crear `lib/ges/cases.ts`
+### Task 8: Crear `lib/ges/cases.ts`
 
 **Files:**
 - Create: `lib/ges/cases.ts`
 - Test: `lib/ges/cases.test.ts`
 
 **Interfaces:**
-- Consumes: `GesCase` (Task 1, `./types`), `PATHOLOGIES` (Task 5, `./pathologies`), `STAGE_ORDER` (Task 2, `./stages`), `PATIENT` (Task 6, `./patients`)
+- Consumes: `GesCase` (Task 2, `./types`), `PATHOLOGIES` (Task 6, `./pathologies`), `STAGE_ORDER` (Task 3, `./stages`), `PATIENT` (Task 7, `./patients`)
 - Produces: `CASES: GesCase[]`, `CURRENT_CASE: GesCase`
 
 `CASES` demuestra que un mismo paciente (`PATIENT.id`) puede tener más de un caso GES: el caso activo de Colecistectomía y un segundo caso (Endoprótesis de cadera) que no se muestra por defecto en la UI, pero valida que el modelo soporta varios casos por paciente.
@@ -986,14 +1010,14 @@ git commit -m "feat: agregar GesCase con soporte para múltiples casos por pacie
 
 ---
 
-### Task 8: Crear `lib/ges/centers.ts`
+### Task 9: Crear `lib/ges/centers.ts`
 
 **Files:**
 - Create: `lib/ges/centers.ts`
 - Test: `lib/ges/centers.test.ts`
 
 **Interfaces:**
-- Consumes: `HealthCenter` (Task 1, `./types`), `CASES` (Task 7, `./cases`)
+- Consumes: `HealthCenter` (Task 2, `./types`), `CASES` (Task 8, `./cases`)
 - Produces: `CENTERS: Record<string, HealthCenter>`
 
 - [ ] **Step 1: Escribir el test que falla**
@@ -1054,14 +1078,14 @@ git commit -m "feat: agregar catálogo CENTERS"
 
 ---
 
-### Task 9: Crear `lib/ges/notifications.ts`
+### Task 10: Crear `lib/ges/notifications.ts`
 
 **Files:**
 - Create: `lib/ges/notifications.ts`
 - Test: `lib/ges/notifications.test.ts`
 
 **Interfaces:**
-- Consumes: `GesNotification` (Task 1, `./types`), `CASES` (Task 7, `./cases`)
+- Consumes: `GesNotification` (Task 2, `./types`), `CASES` (Task 8, `./cases`)
 - Produces: `NOTIFICATIONS: GesNotification[]`
 
 - [ ] **Step 1: Escribir el test que falla**
@@ -1156,14 +1180,14 @@ git commit -m "feat: migrar NOTIFICATIONS ligadas a un caso GES"
 
 ---
 
-### Task 10: Crear `lib/ges/appointments.ts`
+### Task 11: Crear `lib/ges/appointments.ts`
 
 **Files:**
 - Create: `lib/ges/appointments.ts`
 - Test: `lib/ges/appointments.test.ts`
 
 **Interfaces:**
-- Consumes: `Appointment` (Task 1, `./types`), `CASES` (Task 7, `./cases`), `PATHOLOGIES` (Task 5, `./pathologies`)
+- Consumes: `Appointment` (Task 2, `./types`), `CASES` (Task 8, `./cases`), `PATHOLOGIES` (Task 6, `./pathologies`)
 - Produces: `APPOINTMENTS: Appointment[]`, `AVAILABLE_DATES: { date: string; label: string; weekday: string; slots: string[] }[]`
 
 - [ ] **Step 1: Escribir el test que falla**
@@ -1274,14 +1298,14 @@ git commit -m "feat: migrar APPOINTMENTS ligadas a caso, etapa y prestación"
 
 ---
 
-### Task 11: Crear `lib/ges/scheduling.ts`
+### Task 12: Crear `lib/ges/scheduling.ts`
 
 **Files:**
 - Create: `lib/ges/scheduling.ts`
 - Test: `lib/ges/scheduling.test.ts`
 
 **Interfaces:**
-- Consumes: `Appointment`, `Prestacion`, `Stage` (Task 1, `./types`), `PATHOLOGIES` (Task 5, `./pathologies`)
+- Consumes: `Appointment`, `Prestacion`, `Stage` (Task 2, `./types`), `PATHOLOGIES` (Task 6, `./pathologies`)
 - Produces: `findPendingPrestacion(stage: Stage, appointments: Appointment[]): Prestacion | null`, `getPrestacion(stage: Stage, prestacionId: string): Prestacion | undefined`
 
 - [ ] **Step 1: Escribir el test que falla**
@@ -1397,13 +1421,13 @@ git commit -m "feat: agregar lógica pura para calcular la prestación pendiente
 
 ---
 
-### Task 12: Migrar `app/page.tsx`
+### Task 13: Migrar `app/page.tsx`
 
 **Files:**
 - Modify: `app/page.tsx`
 
 **Interfaces:**
-- Consumes: `NOTIFICATIONS` (Task 9, `@/lib/ges/notifications`), `CURRENT_CASE` (Task 7, `@/lib/ges/cases`)
+- Consumes: `NOTIFICATIONS` (Task 10, `@/lib/ges/notifications`), `CURRENT_CASE` (Task 8, `@/lib/ges/cases`)
 
 - [ ] **Step 1: Actualizar los imports y el filtro de notificaciones**
 
@@ -1450,13 +1474,13 @@ git commit -m "feat: usar CURRENT_CASE para filtrar notificaciones en page.tsx"
 
 ---
 
-### Task 13: Migrar `components/ges/top-bar.tsx`
+### Task 14: Migrar `components/ges/top-bar.tsx`
 
 **Files:**
 - Modify: `components/ges/top-bar.tsx`
 
 **Interfaces:**
-- Consumes: `PATIENT` (Task 6, `@/lib/ges/patients`)
+- Consumes: `PATIENT` (Task 7, `@/lib/ges/patients`)
 
 - [ ] **Step 1: Actualizar el import**
 
@@ -1488,14 +1512,14 @@ git commit -m "chore: actualizar import de PATIENT en top-bar"
 
 ---
 
-### Task 14: Migrar `progress-timeline.tsx` y `home-view.tsx`
+### Task 15: Migrar `progress-timeline.tsx` y `home-view.tsx`
 
 **Files:**
 - Modify: `components/ges/progress-timeline.tsx`
 - Modify: `components/ges/home-view.tsx`
 
 **Interfaces:**
-- Consumes: `Pathology`, `StageId` (Task 1, `@/lib/ges/types`), `STAGE_ORDER`, `STAGE_ICONS`, `getStageIndex` (Task 2, `@/lib/ges/stages`), `PATHOLOGIES` (Task 5, `@/lib/ges/pathologies`), `CURRENT_CASE` (Task 7, `@/lib/ges/cases`)
+- Consumes: `Pathology`, `StageId` (Task 2, `@/lib/ges/types`), `STAGE_ORDER`, `STAGE_ICONS`, `getStageIndex` (Task 3, `@/lib/ges/stages`), `PATHOLOGIES` (Task 6, `@/lib/ges/pathologies`), `CURRENT_CASE` (Task 8, `@/lib/ges/cases`)
 
 - [ ] **Step 1: Reescribir `components/ges/progress-timeline.tsx`**
 
@@ -1693,7 +1717,7 @@ export function HomeView({ onGoToSchedule }: { onGoToSchedule: () => void }) {
 }
 ```
 
-Nota: el texto del botón cambió de "Agenda tu toma de exámenes prequirúrgicos" (específico de Colecistectomía) a "Agenda tu próxima prestación" (válido para cualquier patología), ya que este CTA no calcula dinámicamente la prestación pendiente (eso ocurre en `schedule-view.tsx`, Task 16).
+Nota: el texto del botón cambió de "Agenda tu toma de exámenes prequirúrgicos" (específico de Colecistectomía) a "Agenda tu próxima prestación" (válido para cualquier patología), ya que este CTA no calcula dinámicamente la prestación pendiente (eso ocurre en `schedule-view.tsx`, Task 17).
 
 - [ ] **Step 3: Verificar que compila**
 
@@ -1703,7 +1727,7 @@ Expected: sin errores en `progress-timeline.tsx` ni `home-view.tsx`.
 - [ ] **Step 4: Verificar visualmente**
 
 Run: `npm run dev`, abrir `http://localhost:3000`, quedarse en la pestaña "Inicio".
-Expected: se ve la tarjeta de estado con "Colecistectomía Preventiva", la línea de tiempo con las 6 etapas y sus íconos, y el detalle de "Exámenes prequirúrgicos" al tocar esa etapa (aunque el contenido de prestaciones todavía se vea con el diseño viejo — eso se corrige en la Task 15). Detener el servidor.
+Expected: se ve la tarjeta de estado con "Colecistectomía Preventiva", la línea de tiempo con las 6 etapas y sus íconos, y el detalle de "Exámenes prequirúrgicos" al tocar esa etapa (aunque el contenido de prestaciones todavía se vea con el diseño viejo — eso se corrige en la Task 16). Detener el servidor.
 
 - [ ] **Step 5: Commit**
 
@@ -1714,13 +1738,13 @@ git commit -m "feat: migrar Home y línea de tiempo al modelo de patologías gen
 
 ---
 
-### Task 15: Migrar `components/ges/stage-detail.tsx`
+### Task 16: Migrar `components/ges/stage-detail.tsx`
 
 **Files:**
 - Modify: `components/ges/stage-detail.tsx`
 
 **Interfaces:**
-- Consumes: `Pathology`, `StageId` (Task 1, `@/lib/ges/types`), `STAGE_ICONS`, `getStageIndex` (Task 2, `@/lib/ges/stages`)
+- Consumes: `Pathology`, `StageId` (Task 2, `@/lib/ges/types`), `STAGE_ICONS`, `getStageIndex` (Task 3, `@/lib/ges/stages`)
 
 - [ ] **Step 1: Reescribir `components/ges/stage-detail.tsx`**
 
@@ -1866,13 +1890,13 @@ git commit -m "feat: mostrar prestaciones estructuradas con condición, plazo y 
 
 ---
 
-### Task 16: Migrar `components/ges/schedule-view.tsx`
+### Task 17: Migrar `components/ges/schedule-view.tsx`
 
 **Files:**
 - Modify: `components/ges/schedule-view.tsx`
 
 **Interfaces:**
-- Consumes: `CURRENT_CASE` (Task 7, `@/lib/ges/cases`), `PATHOLOGIES` (Task 5, `@/lib/ges/pathologies`), `CENTERS` (Task 8, `@/lib/ges/centers`), `APPOINTMENTS`, `AVAILABLE_DATES` (Task 10, `@/lib/ges/appointments`), `findPendingPrestacion`, `getPrestacion` (Task 11, `@/lib/ges/scheduling`)
+- Consumes: `CURRENT_CASE` (Task 8, `@/lib/ges/cases`), `PATHOLOGIES` (Task 6, `@/lib/ges/pathologies`), `CENTERS` (Task 9, `@/lib/ges/centers`), `APPOINTMENTS`, `AVAILABLE_DATES` (Task 11, `@/lib/ges/appointments`), `findPendingPrestacion`, `getPrestacion` (Task 12, `@/lib/ges/scheduling`)
 
 - [ ] **Step 1: Reescribir `components/ges/schedule-view.tsx`**
 
@@ -2128,13 +2152,13 @@ git commit -m "feat: calcular dinámicamente la prestación pendiente de agendar
 
 ---
 
-### Task 17: Migrar `components/ges/notifications-view.tsx`
+### Task 18: Migrar `components/ges/notifications-view.tsx`
 
 **Files:**
 - Modify: `components/ges/notifications-view.tsx`
 
 **Interfaces:**
-- Consumes: `GesNotification`, `NotificationType` (Task 1, `@/lib/ges/types`)
+- Consumes: `GesNotification`, `NotificationType` (Task 2, `@/lib/ges/types`)
 
 - [ ] **Step 1: Actualizar el import de tipos**
 
@@ -2150,7 +2174,7 @@ por:
 import type { GesNotification, NotificationType } from '@/lib/ges/types'
 ```
 
-El resto del componente no cambia: sigue recibiendo la lista ya filtrada por caso desde `app/page.tsx` (Task 12).
+El resto del componente no cambia: sigue recibiendo la lista ya filtrada por caso desde `app/page.tsx` (Task 13).
 
 - [ ] **Step 2: Verificar que compila**
 
@@ -2166,13 +2190,13 @@ git commit -m "chore: actualizar import de tipos en notifications-view"
 
 ---
 
-### Task 18: Migrar `components/ges/center-view.tsx`
+### Task 19: Migrar `components/ges/center-view.tsx`
 
 **Files:**
 - Modify: `components/ges/center-view.tsx`
 
 **Interfaces:**
-- Consumes: `CURRENT_CASE` (Task 7, `@/lib/ges/cases`), `CENTERS` (Task 8, `@/lib/ges/centers`), `PATIENT` (Task 6, `@/lib/ges/patients`)
+- Consumes: `CURRENT_CASE` (Task 8, `@/lib/ges/cases`), `CENTERS` (Task 9, `@/lib/ges/centers`), `PATIENT` (Task 7, `@/lib/ges/patients`)
 
 - [ ] **Step 1: Reescribir `components/ges/center-view.tsx`**
 
@@ -2318,7 +2342,7 @@ git commit -m "feat: resolver centro de salud y datos de caso vía CURRENT_CASE/
 
 ---
 
-### Task 19: Eliminar `lib/ges-data.ts` y verificación final
+### Task 20: Eliminar `lib/ges-data.ts` y verificación final
 
 **Files:**
 - Delete: `lib/ges-data.ts`
@@ -2326,7 +2350,7 @@ git commit -m "feat: resolver centro de salud y datos de caso vía CURRENT_CASE/
 - [ ] **Step 1: Confirmar que ya nada importa `lib/ges-data`**
 
 Run: `grep -rn "lib/ges-data" app components lib --include="*.tsx" --include="*.ts"`
-Expected: sin resultados (todas las Tasks 12-18 ya migraron sus imports).
+Expected: sin resultados (todas las Tasks 13-19 ya migraron sus imports).
 
 - [ ] **Step 2: Eliminar el archivo**
 
@@ -2372,19 +2396,20 @@ git commit -m "chore: eliminar lib/ges-data.ts, ya migrado a lib/ges/*"
 ## Self-Review
 
 **1. Cobertura de la spec:**
-- Taxonomía universal de 6 etapas → Task 2.
-- Tipos generalizados (`Prestacion`, `Pathology`, `GesCase`, `Patient` con contacto) → Task 1.
-- Migración de Colecistectomía → Task 3.
-- Endoprótesis de Cadera → Task 4.
-- Catálogo `PATHOLOGIES` → Task 5.
-- `Patient` con email/teléfono/contacto de emergencia (sin UI) → Task 6.
-- `GesCase`, un paciente con más de un caso → Task 7.
-- `CENTERS` como catálogo → Task 8.
-- Notificaciones y citas ligadas a un caso → Tasks 9-10.
-- Cálculo dinámico de la prestación pendiente → Task 11, consumido en Task 16.
-- Todos los componentes listados en "Impacto en componentes" de la spec → Tasks 12-18.
-- Eliminación de `lib/ges-data.ts` al final → Task 19.
+- Rama de feature aislada para todo el trabajo → Task 1.
+- Taxonomía universal de 6 etapas → Task 3.
+- Tipos generalizados (`Prestacion`, `Pathology`, `GesCase`, `Patient` con contacto) → Task 2.
+- Migración de Colecistectomía → Task 4.
+- Endoprótesis de Cadera → Task 5.
+- Catálogo `PATHOLOGIES` → Task 6.
+- `Patient` con email/teléfono/contacto de emergencia (sin UI) → Task 7.
+- `GesCase`, un paciente con más de un caso → Task 8.
+- `CENTERS` como catálogo → Task 9.
+- Notificaciones y citas ligadas a un caso → Tasks 10-11.
+- Cálculo dinámico de la prestación pendiente → Task 12, consumido en Task 17.
+- Todos los componentes listados en "Impacto en componentes" de la spec → Tasks 13-19.
+- Eliminación de `lib/ges-data.ts` al final → Task 20.
 
 **2. Placeholders:** revisado, no quedan "TBD" ni pasos sin código concreto.
 
-**3. Consistencia de tipos:** `findPendingPrestacion`/`getPrestacion` (Task 11) usan exactamente los mismos nombres y firmas en su uso dentro de `schedule-view.tsx` (Task 16). `STAGE_ORDER`/`STAGE_ICONS`/`getStageIndex` (Task 2) se usan con nombres idénticos en `home-view.tsx`, `progress-timeline.tsx` y `stage-detail.tsx`. `PATHOLOGIES` (Task 5) se consume igual en `cases.test.ts`, `appointments.test.ts`, `scheduling.test.ts`, `home-view.tsx` y `schedule-view.tsx`.
+**3. Consistencia de tipos:** `findPendingPrestacion`/`getPrestacion` (Task 12) usan exactamente los mismos nombres y firmas en su uso dentro de `schedule-view.tsx` (Task 17). `STAGE_ORDER`/`STAGE_ICONS`/`getStageIndex` (Task 3) se usan con nombres idénticos en `home-view.tsx`, `progress-timeline.tsx` y `stage-detail.tsx`. `PATHOLOGIES` (Task 6) se consume igual en `cases.test.ts`, `appointments.test.ts`, `scheduling.test.ts`, `home-view.tsx` y `schedule-view.tsx`.
