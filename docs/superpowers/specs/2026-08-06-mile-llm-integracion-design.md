@@ -115,6 +115,14 @@ El contexto del paciente NO viaja en el body — la ruta lo reconstruye server-s
 `CENTERS`, `PATIENT`, `APPOINTMENTS`). Esto evita que el cliente pueda falsificar datos clínicos
 del contexto vía el body del request.
 
+**Mensaje de bienvenida excluido del historial enviado.** `mileMessages` arranca con un mensaje
+`from: 'mile'` (bienvenida, generado en `app/page.tsx`). La API de Anthropic exige que el primer
+mensaje del array sea `role: 'user'` — enviarlo tal cual causaría un error en cada request. Al
+construir `messages` para el body, el cliente descarta ese primer mensaje de bienvenida (y
+cualquier mensaje líder de `mile` antes del primer `me`) antes de mapear; si el paciente aún no
+escribió nada, `send()` nunca se ejecuta, así que este caso no aplica en la práctica pero el
+filtro se implementa igual por robustez.
+
 **Response body (éxito):**
 ```ts
 { text: string }
