@@ -31,3 +31,17 @@ export function formatRelative(iso: string) {
   const mm = String(date.getMinutes()).padStart(2, '0')
   return `${d} ${mes}, ${hh}:${mm}`
 }
+
+/** Formatea "2026-08-10" respecto a hoy -> "Hoy" | "Mañana" | "En 4 días" | "Fecha pasada" */
+export function daysUntilLabel(dateISO: string): string {
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const [y, m, d] = dateISO.split('T')[0].split('-').map(Number)
+  const target = new Date(y, m - 1, d)
+  const diffDays = Math.round((target.getTime() - today.getTime()) / 86_400_000)
+
+  if (diffDays < 0) return 'Fecha pasada'
+  if (diffDays === 0) return 'Hoy'
+  if (diffDays === 1) return 'Mañana'
+  return `En ${diffDays} días`
+}
