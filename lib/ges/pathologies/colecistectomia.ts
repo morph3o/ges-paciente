@@ -46,7 +46,7 @@ export const COLECISTECTOMIA: Pathology = {
         {
           id: 'derivacion-cirugia',
           nombre: 'Derivación a Cirugía General',
-          detalle: 'Si hay colelitiasis o hallazgos sugerentes de cáncer de vesícula',
+          condicion: 'Colelitiasis o hallazgos sugerentes de cáncer de vesícula',
         },
       ],
     },
@@ -59,7 +59,6 @@ export const COLECISTECTOMIA: Pathology = {
         {
           id: 'hemograma',
           nombre: 'Hemograma, perfil bioquímico, coagulación, grupo Rh',
-          detalle: 'Siempre',
           prep: {
             highlight: 'Ayuno de 8 a 12 horas antes de la toma de muestras',
             steps: [
@@ -92,7 +91,6 @@ export const COLECISTECTOMIA: Pathology = {
         {
           id: 'eval-preanestesica',
           nombre: 'Evaluación preanestésica ajustada a riesgo ASA',
-          detalle: 'Siempre',
           prep: {
             highlight: 'Trae tu lista de medicamentos y alergias',
             steps: [
@@ -128,7 +126,7 @@ export const COLECISTECTOMIA: Pathology = {
         {
           id: 'laparotomia',
           nombre: 'Laparotomía',
-          detalle: 'Si no es viable la vía laparoscópica',
+          condicion: 'No es viable la vía laparoscópica',
         },
       ],
     },

@@ -8,7 +8,7 @@ const examenes = PATHOLOGIES.colecistectomia.stages.examenes
 
 describe('findPendingPrestacion', () => {
   it('devuelve la primera prestación si no hay citas registradas', () => {
-    expect(findPendingPrestacion(examenes, [])?.id).toBe('hemograma')
+    expect(findPendingPrestacion(examenes, 'examenes', [])?.id).toBe('hemograma')
   })
 
   it('salta las prestaciones ya realizadas', () => {
@@ -23,7 +23,7 @@ describe('findPendingPrestacion', () => {
         status: 'realizada',
       },
     ]
-    expect(findPendingPrestacion(examenes, appointments)?.id).toBe('ecg-cardiologica')
+    expect(findPendingPrestacion(examenes, 'examenes', appointments)?.id).toBe('ecg-cardiologica')
   })
 
   it('devuelve null si todas las prestaciones ya se realizaron', () => {
@@ -36,7 +36,7 @@ describe('findPendingPrestacion', () => {
       time: '08:00',
       status: 'realizada',
     }))
-    expect(findPendingPrestacion(examenes, appointments)).toBeNull()
+    expect(findPendingPrestacion(examenes, 'examenes', appointments)).toBeNull()
   })
 
   it('no cuenta una cita "pendiente" (aún no realizada) como completada', () => {
@@ -51,7 +51,26 @@ describe('findPendingPrestacion', () => {
         status: 'pendiente',
       },
     ]
-    expect(findPendingPrestacion(examenes, appointments)?.id).toBe('hemograma')
+    expect(findPendingPrestacion(examenes, 'examenes', appointments)?.id).toBe('hemograma')
+  })
+
+  it('no cuenta como completada una prestación "realizada" registrada en OTRA etapa', () => {
+    // Cita realizada con prestacionId 'hemograma' pero etiquetada en la etapa 'garantia',
+    // no en 'examenes' (la etapa real a la que pertenece 'hemograma'). Antes del fix,
+    // findPendingPrestacion ignoraba stageId y esto marcaba 'hemograma' como hecho
+    // incorrectamente al consultar la etapa 'examenes'.
+    const appointments: Appointment[] = [
+      {
+        id: 'a1',
+        caseId: 'c1',
+        stageId: 'garantia',
+        prestacionId: 'hemograma',
+        date: '2026-08-01',
+        time: '08:00',
+        status: 'realizada',
+      },
+    ]
+    expect(findPendingPrestacion(examenes, 'examenes', appointments)?.id).toBe('hemograma')
   })
 })
 

@@ -14,5 +14,9 @@ node_modules
 .next/
 .DS_Store
 
+# This repo is pnpm-managed (see pnpm-lock.yaml); ignore the npm lockfile so it
+# doesn't get accidentally regenerated and committed by npm users.
+package-lock.json
+
 # Git worktrees
 .worktrees/

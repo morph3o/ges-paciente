@@ -27,7 +27,7 @@ export function ScheduleView() {
   const stage = pathology.stages[CURRENT_CASE.currentStage]
   const center = CENTERS[CURRENT_CASE.centerId]
   const caseAppointments = APPOINTMENTS.filter((a) => a.caseId === CURRENT_CASE.id)
-  const pending = findPendingPrestacion(stage, caseAppointments)
+  const pending = findPendingPrestacion(stage, CURRENT_CASE.currentStage, caseAppointments)
   const realizada = caseAppointments.filter((a) => a.status === 'realizada')
 
   const activeDay = AVAILABLE_DATES.find((d) => d.date === selectedDate)!
