@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ArrowRight, CalendarPlus } from 'lucide-react'
+import { ArrowRight, CalendarDays } from 'lucide-react'
 import { CURRENT_CASE } from '@/lib/ges/cases'
 import { PATHOLOGIES } from '@/lib/ges/pathologies'
 import { STAGE_ORDER, getStageIndex } from '@/lib/ges/stages'
@@ -65,8 +65,8 @@ export function HomeView({ onGoToSchedule }: { onGoToSchedule: () => void }) {
           className="flex w-full items-center justify-between gap-2 border-t border-primary-foreground/15 bg-primary-foreground/10 px-5 py-3.5 text-left text-sm font-semibold transition-colors hover:bg-primary-foreground/20"
         >
           <span className="flex items-center gap-2">
-            <CalendarPlus className="size-4" />
-            Agenda tu próxima prestación
+            <CalendarDays className="size-4" />
+            Ver mis citas
           </span>
           <ArrowRight className="size-4 shrink-0" />
         </button>
