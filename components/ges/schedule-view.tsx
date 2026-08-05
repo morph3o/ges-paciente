@@ -1,6 +1,6 @@
 'use client'
 
-import { FlaskConical, Stethoscope, CalendarDays, Clock, MapPin, CheckCircle2, CalendarClock } from 'lucide-react'
+import { FlaskConical, Stethoscope, CalendarDays, Clock, MapPin, CheckCircle2, CalendarClock, TriangleAlert } from 'lucide-react'
 import { CURRENT_CASE } from '@/lib/ges/cases'
 import { PATHOLOGIES } from '@/lib/ges/pathologies'
 import { CENTERS } from '@/lib/ges/centers'
@@ -24,10 +24,12 @@ function NextAppointmentCard({
   appointment,
   centerName,
   prestacionNombre,
+  prepHighlight,
 }: {
   appointment: Appointment
   centerName: string
   prestacionNombre: string
+  prepHighlight: string | null
 }) {
   const Icon = KIND_ICON[appointment.kind]
   return (
@@ -38,11 +40,9 @@ function NextAppointmentCard({
             <Icon className="size-3.5" />
             {KIND_LABEL[appointment.kind]}
           </span>
-          {appointment.date && (
-            <span className="rounded-full bg-primary-foreground/15 px-3 py-1 text-xs font-semibold">
-              {daysUntilLabel(appointment.date)}
-            </span>
-          )}
+          <span className="rounded-full bg-primary-foreground/15 px-3 py-1 text-xs font-semibold">
+            {appointment.date ? daysUntilLabel(appointment.date) : 'Sin fecha'}
+          </span>
         </div>
 
         <h3 className="mt-3 font-display text-lg font-bold leading-tight text-balance">
@@ -50,14 +50,12 @@ function NextAppointmentCard({
         </h3>
 
         <div className="mt-4 space-y-2 text-sm">
-          {appointment.date && (
-            <div className="flex items-center gap-2.5">
-              <CalendarDays className="size-4 text-primary-foreground/80" />
-              <span className="font-medium first-letter:uppercase">
-                {formatFullDate(appointment.date)}
-              </span>
-            </div>
-          )}
+          <div className="flex items-center gap-2.5">
+            <CalendarDays className="size-4 text-primary-foreground/80" />
+            <span className="font-medium first-letter:uppercase">
+              {appointment.date ? formatFullDate(appointment.date) : 'Aún sin fecha asignada'}
+            </span>
+          </div>
           {appointment.time && (
             <div className="flex items-center gap-2.5">
               <Clock className="size-4 text-primary-foreground/80" />
@@ -70,6 +68,13 @@ function NextAppointmentCard({
           </div>
         </div>
       </div>
+
+      {prepHighlight && (
+        <div className="flex items-start gap-2.5 border-t border-primary-foreground/15 bg-primary-foreground/10 p-4">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+          <p className="text-sm font-medium text-pretty">{prepHighlight}</p>
+        </div>
+      )}
     </Card>
   )
 }
@@ -86,10 +91,12 @@ export function ScheduleView() {
   const [nextAppointment, ...otherUpcoming] = upcoming
   const history = caseAppointments.filter((a) => a.status === 'realizada')
 
-  const nombreDe = (a: Appointment) => {
+  const prestacionDe = (a: Appointment) => {
     const stage = pathology.stages[a.stageId]
-    return getPrestacion(stage, a.prestacionId)?.nombre ?? 'Prestación'
+    return getPrestacion(stage, a.prestacionId)
   }
+
+  const nombreDe = (a: Appointment) => prestacionDe(a)?.nombre ?? 'Prestación'
 
   return (
     <div className="space-y-4">
@@ -103,6 +110,7 @@ export function ScheduleView() {
           appointment={nextAppointment}
           centerName={center.name}
           prestacionNombre={nombreDe(nextAppointment)}
+          prepHighlight={prestacionDe(nextAppointment)?.prep?.highlight ?? null}
         />
       ) : (
         <Card className="text-center">
