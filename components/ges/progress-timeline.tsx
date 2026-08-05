@@ -1,14 +1,17 @@
 'use client'
 
 import { Check } from 'lucide-react'
-import { STAGES, getStageIndex, type StageId } from '@/lib/ges-data'
+import type { Pathology, StageId } from '@/lib/ges/types'
+import { STAGE_ORDER, STAGE_ICONS, getStageIndex } from '@/lib/ges/stages'
 import { cn } from '@/lib/utils'
 
 export function ProgressTimeline({
+  pathology,
   currentStage,
   onSelect,
   selectedStage,
 }: {
+  pathology: Pathology
   currentStage: StageId
   selectedStage: StageId
   onSelect: (id: StageId) => void
@@ -17,16 +20,16 @@ export function ProgressTimeline({
 
   return (
     <ol className="relative">
-      {STAGES.map((stage, i) => {
+      {STAGE_ORDER.map((stageId, i) => {
+        const stage = pathology.stages[stageId]
         const isDone = i < currentIndex
         const isCurrent = i === currentIndex
-        const isSelected = stage.id === selectedStage
-        const Icon = stage.icon
-        const isLast = i === STAGES.length - 1
+        const isSelected = stageId === selectedStage
+        const Icon = STAGE_ICONS[stageId]
+        const isLast = i === STAGE_ORDER.length - 1
 
         return (
-          <li key={stage.id} className="relative flex gap-4 pb-1">
-            {/* connector line */}
+          <li key={stageId} className="relative flex gap-4 pb-1">
             {!isLast && (
               <span
                 aria-hidden
@@ -39,7 +42,7 @@ export function ProgressTimeline({
 
             <button
               type="button"
-              onClick={() => onSelect(stage.id)}
+              onClick={() => onSelect(stageId)}
               className="flex flex-1 items-center gap-4 rounded-2xl p-2 text-left transition-colors hover:bg-secondary/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-current={isCurrent ? 'step' : undefined}
             >
@@ -76,10 +79,7 @@ export function ProgressTimeline({
               </div>
 
               <span
-                className={cn(
-                  'size-2 shrink-0 rounded-full',
-                  isSelected ? 'bg-primary' : 'bg-transparent',
-                )}
+                className={cn('size-2 shrink-0 rounded-full', isSelected ? 'bg-primary' : 'bg-transparent')}
                 aria-hidden
               />
             </button>

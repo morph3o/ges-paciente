@@ -2,23 +2,22 @@
 
 import { useState } from 'react'
 import { ArrowRight, CalendarPlus } from 'lucide-react'
-import {
-  PATIENT,
-  STAGES,
-  getStageIndex,
-  type StageId,
-} from '@/lib/ges-data'
+import { CURRENT_CASE } from '@/lib/ges/cases'
+import { PATHOLOGIES } from '@/lib/ges/pathologies'
+import { STAGE_ORDER, getStageIndex } from '@/lib/ges/stages'
+import type { StageId } from '@/lib/ges/types'
 import { Card } from './card'
 import { ProgressTimeline } from './progress-timeline'
 import { StageDetail } from './stage-detail'
 
 export function HomeView({ onGoToSchedule }: { onGoToSchedule: () => void }) {
-  const [selectedStage, setSelectedStage] = useState<StageId>(PATIENT.currentStage)
+  const pathology = PATHOLOGIES[CURRENT_CASE.pathologyId]
+  const [selectedStage, setSelectedStage] = useState<StageId>(CURRENT_CASE.currentStage)
 
-  const currentIndex = getStageIndex(PATIENT.currentStage)
-  const total = STAGES.length
+  const currentIndex = getStageIndex(CURRENT_CASE.currentStage)
+  const total = STAGE_ORDER.length
   const progress = Math.round(((currentIndex + 0.5) / total) * 100)
-  const currentStage = STAGES[currentIndex]
+  const currentStage = pathology.stages[CURRENT_CASE.currentStage]
 
   return (
     <div className="space-y-4">
@@ -31,7 +30,7 @@ export function HomeView({ onGoToSchedule }: { onGoToSchedule: () => void }) {
                 Tu patología GES
               </p>
               <h2 className="mt-0.5 font-display text-xl font-bold leading-tight text-balance">
-                {PATIENT.pathology}
+                {pathology.name}
               </h2>
             </div>
             <span className="rounded-full bg-primary-foreground/15 px-3 py-1 text-xs font-semibold">
@@ -67,7 +66,7 @@ export function HomeView({ onGoToSchedule }: { onGoToSchedule: () => void }) {
         >
           <span className="flex items-center gap-2">
             <CalendarPlus className="size-4" />
-            Agenda tu toma de exámenes prequirúrgicos
+            Agenda tu próxima prestación
           </span>
           <ArrowRight className="size-4 shrink-0" />
         </button>
@@ -80,7 +79,8 @@ export function HomeView({ onGoToSchedule }: { onGoToSchedule: () => void }) {
           <span className="text-xs text-muted-foreground">Toca una etapa</span>
         </div>
         <ProgressTimeline
-          currentStage={PATIENT.currentStage}
+          pathology={pathology}
+          currentStage={CURRENT_CASE.currentStage}
           selectedStage={selectedStage}
           onSelect={setSelectedStage}
         />
@@ -88,7 +88,7 @@ export function HomeView({ onGoToSchedule }: { onGoToSchedule: () => void }) {
 
       {/* Detalle de la etapa seleccionada */}
       <Card>
-        <StageDetail stageId={selectedStage} currentStage={PATIENT.currentStage} />
+        <StageDetail pathology={pathology} stageId={selectedStage} currentStage={CURRENT_CASE.currentStage} />
       </Card>
     </div>
   )
