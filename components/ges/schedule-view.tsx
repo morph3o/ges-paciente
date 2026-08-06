@@ -1,227 +1,173 @@
 'use client'
 
-import { useState } from 'react'
-import {
-  CalendarCheck,
-  Clock,
-  MapPin,
-  CheckCircle2,
-  TriangleAlert,
-  CalendarDays,
-} from 'lucide-react'
+import { FlaskConical, Stethoscope, CalendarDays, Clock, MapPin, CheckCircle2, CalendarClock, TriangleAlert } from 'lucide-react'
 import { CURRENT_CASE } from '@/lib/ges/cases'
 import { PATHOLOGIES } from '@/lib/ges/pathologies'
 import { CENTERS } from '@/lib/ges/centers'
-import { APPOINTMENTS, AVAILABLE_DATES } from '@/lib/ges/appointments'
-import { findPendingPrestacion, getPrestacion } from '@/lib/ges/scheduling'
-import { formatFullDate } from '@/lib/format'
-import { cn } from '@/lib/utils'
+import { APPOINTMENTS } from '@/lib/ges/appointments'
+import { getPrestacion } from '@/lib/ges/scheduling'
+import { formatFullDate, daysUntilLabel } from '@/lib/format'
+import type { Appointment } from '@/lib/ges/types'
 import { Card } from './card'
 
-export function ScheduleView() {
-  const [selectedDate, setSelectedDate] = useState<string>(AVAILABLE_DATES[0].date)
-  const [selectedTime, setSelectedTime] = useState<string | null>(null)
-  const [confirmed, setConfirmed] = useState<{ date: string; time: string } | null>(null)
+const KIND_ICON = {
+  examen: FlaskConical,
+  consulta: Stethoscope,
+} as const
 
-  const pathology = PATHOLOGIES[CURRENT_CASE.pathologyId]
-  const stage = pathology.stages[CURRENT_CASE.currentStage]
-  const center = CENTERS[CURRENT_CASE.centerId]
-  const caseAppointments = APPOINTMENTS.filter((a) => a.caseId === CURRENT_CASE.id)
-  const pending = findPendingPrestacion(stage, CURRENT_CASE.currentStage, caseAppointments)
-  const realizada = caseAppointments.filter((a) => a.status === 'realizada')
+const KIND_LABEL = {
+  examen: 'Examen',
+  consulta: 'Consulta',
+} as const
 
-  const activeDay = AVAILABLE_DATES.find((d) => d.date === selectedDate)!
+function NextAppointmentCard({
+  appointment,
+  centerName,
+  prestacionNombre,
+  prepHighlight,
+}: {
+  appointment: Appointment
+  centerName: string
+  prestacionNombre: string
+  prepHighlight: string | null
+}) {
+  const Icon = KIND_ICON[appointment.kind]
+  return (
+    <Card className="overflow-hidden bg-gradient-to-br from-primary to-primary/85 p-0 text-primary-foreground">
+      <div className="p-5">
+        <div className="flex items-center justify-between gap-3">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-foreground/15 px-3 py-1 text-xs font-semibold">
+            <Icon className="size-3.5" />
+            {KIND_LABEL[appointment.kind]}
+          </span>
+          <span className="rounded-full bg-primary-foreground/15 px-3 py-1 text-xs font-semibold">
+            {appointment.date ? daysUntilLabel(appointment.date) : 'Sin fecha'}
+          </span>
+        </div>
 
-  if (confirmed) {
-    return (
-      <div className="space-y-4">
-        <h2 className="font-display text-xl font-bold">Agendar</h2>
-        <Card className="text-center">
-          <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-success/15 text-success">
-            <CheckCircle2 className="size-9" />
+        <h3 className="mt-3 font-display text-lg font-bold leading-tight text-balance">
+          {prestacionNombre}
+        </h3>
+
+        <div className="mt-4 space-y-2 text-sm">
+          <div className="flex items-center gap-2.5">
+            <CalendarDays className="size-4 text-primary-foreground/80" />
+            <span className="font-medium first-letter:uppercase">
+              {appointment.date ? formatFullDate(appointment.date) : 'Aún sin fecha asignada'}
+            </span>
           </div>
-          <h3 className="mt-4 font-display text-lg font-semibold">¡Hora confirmada!</h3>
-          <p className="mt-1 text-sm text-muted-foreground text-pretty">
-            {pending
-              ? `Reservaste tu cita para "${pending.nombre}". Te enviaremos un recordatorio antes de la cita.`
-              : 'Reservaste tu cita. Te enviaremos un recordatorio antes de la cita.'}
-          </p>
-
-          <div className="mt-5 space-y-2 rounded-2xl bg-secondary/50 p-4 text-left text-sm">
+          {appointment.time && (
             <div className="flex items-center gap-2.5">
-              <CalendarDays className="size-4 text-primary" />
-              <span className="font-medium first-letter:uppercase">
-                {formatFullDate(confirmed.date)}
-              </span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <Clock className="size-4 text-primary" />
-              <span className="font-medium">{confirmed.time} hrs</span>
-            </div>
-            <div className="flex items-start gap-2.5">
-              <MapPin className="mt-0.5 size-4 shrink-0 text-primary" />
-              <span className="font-medium text-pretty">{center.name}</span>
-            </div>
-          </div>
-
-          {pending?.prep?.highlight && (
-            <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-warning/40 bg-warning/15 p-3.5 text-left">
-              <TriangleAlert className="mt-0.5 size-5 shrink-0 text-warning-foreground" />
-              <p className="text-sm font-medium text-warning-foreground text-pretty">
-                {pending.prep.highlight}
-              </p>
+              <Clock className="size-4 text-primary-foreground/80" />
+              <span className="font-medium">{appointment.time} hrs</span>
             </div>
           )}
-
-          <button
-            type="button"
-            onClick={() => {
-              setConfirmed(null)
-              setSelectedTime(null)
-            }}
-            className="mt-5 w-full rounded-2xl border border-border bg-card py-3 text-sm font-semibold transition-colors hover:bg-secondary"
-          >
-            Volver a agendar
-          </button>
-        </Card>
+          <div className="flex items-start gap-2.5">
+            <MapPin className="mt-0.5 size-4 shrink-0 text-primary-foreground/80" />
+            <span className="font-medium text-pretty">{centerName}</span>
+          </div>
+        </div>
       </div>
-    )
+
+      {prepHighlight && (
+        <div className="flex items-start gap-2.5 border-t border-primary-foreground/15 bg-primary-foreground/10 p-4">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+          <p className="text-sm font-medium text-pretty">{prepHighlight}</p>
+        </div>
+      )}
+    </Card>
+  )
+}
+
+export function ScheduleView() {
+  const pathology = PATHOLOGIES[CURRENT_CASE.pathologyId]
+  const center = CENTERS[CURRENT_CASE.centerId]
+  const caseAppointments = APPOINTMENTS.filter((a) => a.caseId === CURRENT_CASE.id)
+
+  const upcoming = caseAppointments
+    .filter((a) => a.status !== 'realizada')
+    .sort((a, b) => (a.date ?? '9999-99-99').localeCompare(b.date ?? '9999-99-99'))
+
+  const [nextAppointment, ...otherUpcoming] = upcoming
+  const history = caseAppointments.filter((a) => a.status === 'realizada')
+
+  const prestacionDe = (a: Appointment) => {
+    const stage = pathology.stages[a.stageId]
+    return getPrestacion(stage, a.prestacionId)
   }
+
+  const nombreDe = (a: Appointment) => prestacionDe(a)?.nombre ?? 'Prestación'
 
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="font-display text-xl font-bold">Agendar</h2>
-        <p className="text-sm text-muted-foreground">Reserva tu hora para exámenes o consultas</p>
+        <h2 className="font-display text-xl font-bold">Citas</h2>
+        <p className="text-sm text-muted-foreground">Revisa tu historial y tus próximas citas</p>
       </div>
 
-      {/* Prestación a agendar */}
-      <Card className="p-4">
-        <div className="flex items-center gap-3">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-primary">
-            <CalendarCheck className="size-6" />
-          </span>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Por agendar
-            </p>
-            <p className="font-display text-sm font-semibold">
-              {pending?.nombre ?? 'No tienes prestaciones pendientes por agendar'}
-            </p>
-            <p className="text-xs text-muted-foreground">{stage.title}</p>
+      {nextAppointment ? (
+        <NextAppointmentCard
+          appointment={nextAppointment}
+          centerName={center.name}
+          prestacionNombre={nombreDe(nextAppointment)}
+          prepHighlight={prestacionDe(nextAppointment)?.prep?.highlight ?? null}
+        />
+      ) : (
+        <Card className="text-center">
+          <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground">
+            <CalendarClock className="size-7" />
           </div>
-        </div>
-      </Card>
+          <h3 className="mt-3 font-display text-base font-semibold">No tienes citas próximas por ahora</h3>
+          <p className="mt-1 text-sm text-muted-foreground text-pretty">
+            Cuando tu centro de salud agende una nueva cita, aparecerá aquí.
+          </p>
+        </Card>
+      )}
 
-      {/* Selección de fecha */}
-      <Card>
-        <p className="mb-3 flex items-center gap-2 text-sm font-semibold">
-          <CalendarDays className="size-4 text-primary" />
-          Elige un día
-        </p>
-        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-          {AVAILABLE_DATES.map((d) => {
-            const active = d.date === selectedDate
-            return (
-              <button
-                key={d.date}
-                type="button"
-                onClick={() => {
-                  setSelectedDate(d.date)
-                  setSelectedTime(null)
-                }}
-                className={cn(
-                  'flex min-w-[68px] flex-col items-center gap-0.5 rounded-2xl border px-3 py-3 transition-colors',
-                  active
-                    ? 'border-primary bg-primary text-primary-foreground'
-                    : 'border-border bg-card hover:bg-secondary',
-                )}
-              >
-                <span
-                  className={cn(
-                    'text-[11px] font-medium uppercase',
-                    active ? 'text-primary-foreground/80' : 'text-muted-foreground',
-                  )}
-                >
-                  {d.weekday}
-                </span>
-                <span className="font-display text-base font-bold">{d.label.split(' ')[0]}</span>
-                <span
-                  className={cn(
-                    'text-[10px]',
-                    active ? 'text-primary-foreground/80' : 'text-muted-foreground',
-                  )}
-                >
-                  {d.label.split(' ')[1]}
-                </span>
-              </button>
-            )
-          })}
-        </div>
-
-        {/* Selección de hora */}
-        <p className="mb-3 mt-5 flex items-center gap-2 text-sm font-semibold">
-          <Clock className="size-4 text-primary" />
-          Horarios disponibles
-        </p>
-        <div className="grid grid-cols-3 gap-2">
-          {activeDay.slots.map((slot) => {
-            const active = slot === selectedTime
-            return (
-              <button
-                key={slot}
-                type="button"
-                onClick={() => setSelectedTime(slot)}
-                className={cn(
-                  'rounded-xl border py-2.5 text-sm font-semibold transition-colors',
-                  active
-                    ? 'border-primary bg-primary text-primary-foreground'
-                    : 'border-border bg-card hover:bg-secondary',
-                )}
-              >
-                {slot}
-              </button>
-            )
-          })}
-        </div>
-      </Card>
-
-      <button
-        type="button"
-        disabled={!selectedTime}
-        onClick={() => selectedTime && setConfirmed({ date: selectedDate, time: selectedTime })}
-        className="w-full rounded-2xl bg-primary py-3.5 font-display text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {selectedTime
-          ? `Confirmar ${activeDay.label} a las ${selectedTime}`
-          : 'Selecciona un horario'}
-      </button>
-
-      {/* Historial */}
-      {realizada.length > 0 && (
+      {otherUpcoming.length > 0 && (
         <Card>
-          <p className="mb-3 text-sm font-semibold">Citas anteriores</p>
+          <p className="mb-3 text-sm font-semibold">Otras citas próximas</p>
           <ul className="space-y-3">
-            {realizada.map((a) => {
-              const aStage = pathology.stages[a.stageId]
-              const prestacion = getPrestacion(aStage, a.prestacionId)
+            {otherUpcoming.map((a) => {
+              const Icon = KIND_ICON[a.kind]
               return (
                 <li key={a.id} className="flex items-center gap-3">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-success/15 text-success">
-                    <CheckCircle2 className="size-5" />
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
+                    <Icon className="size-4" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{prestacion?.nombre ?? 'Prestación'}</p>
+                    <p className="truncate text-sm font-medium">{nombreDe(a)}</p>
                     <p className="text-xs text-muted-foreground">
-                      {a.date && formatFullDate(a.date)} · {a.time} hrs
+                      {a.date ? `${formatFullDate(a.date)} · ${a.time} hrs` : 'Aún sin fecha asignada'}
                     </p>
                   </div>
-                  <span className="rounded-full bg-success/15 px-2.5 py-1 text-[11px] font-semibold text-success">
-                    Realizada
-                  </span>
                 </li>
               )
             })}
+          </ul>
+        </Card>
+      )}
+
+      {history.length > 0 && (
+        <Card>
+          <p className="mb-3 text-sm font-semibold">Historial</p>
+          <ul className="space-y-3">
+            {history.map((a) => (
+              <li key={a.id} className="flex items-center gap-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-success/15 text-success">
+                  <CheckCircle2 className="size-5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{nombreDe(a)}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {a.date && formatFullDate(a.date)} · {a.time} hrs
+                  </p>
+                </div>
+                <span className="rounded-full bg-success/15 px-2.5 py-1 text-[11px] font-semibold text-success">
+                  Realizada
+                </span>
+              </li>
+            ))}
           </ul>
         </Card>
       )}

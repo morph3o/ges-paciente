@@ -100,6 +100,8 @@ export type Appointment = {
   stageId: StageId
   /** referencia a Prestacion.id */
   prestacionId: string
+  /** distingue examen de laboratorio/imagen vs. consulta con un profesional */
+  kind: 'examen' | 'consulta'
   date: string | null
   time: string | null
   status: 'pendiente' | 'agendada' | 'realizada'

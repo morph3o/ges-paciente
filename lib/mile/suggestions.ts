@@ -11,7 +11,7 @@ const SUGGESTIONS_BY_PATHOLOGY: Record<PathologyId, string[]> = {
   endoprotesis_cadera: [
     '¿En qué etapa va mi GES?',
     '¿Qué debo preparar antes de mi próximo examen?',
-    '¿Tengo alguna cita pendiente por agendar?',
+    '¿Cuándo es mi próxima cita?',
     '¿Qué es GES?',
   ],
 }

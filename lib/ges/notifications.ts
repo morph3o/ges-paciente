@@ -15,7 +15,7 @@ export const NOTIFICATIONS: GesNotification[] = [
     caseId: 'c1',
     type: 'recordatorio',
     title: 'Recuerda tu ayuno de 8 a 12 horas',
-    body: 'Para tus exámenes de sangre debes llegar en ayunas. Agenda tu hora si aún no lo has hecho.',
+    body: 'Para tus exámenes de sangre debes llegar en ayunas. Revisa la fecha y hora de tu cita en la pestaña Citas.',
     date: '2026-07-27T18:00:00',
     read: false,
   },

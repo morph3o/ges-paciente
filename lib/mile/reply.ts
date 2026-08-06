@@ -1,5 +1,6 @@
 // lib/mile/reply.ts
-import { findPendingPrestacion } from '../ges/scheduling'
+import { findPendingPrestacion, getPrestacion } from '../ges/scheduling'
+import { formatFullDate } from '../format'
 import type { MileContext } from './types'
 
 const GES_INFO =
@@ -36,19 +37,19 @@ export function mileReply(text: string, context: MileContext): string {
     return `Tu cirugía/cita está asignada a ${center.name}, ${center.address}, ${center.commune}. En la pestaña Centro encuentras el horario y cómo llegar.`
   }
 
-  // 4. Próxima cita / agendamiento
+  // 4. Próxima cita
   if (t.includes('cita') || t.includes('hora') || t.includes('agend')) {
+    const stageAppointments = appointments.filter((a) => a.stageId === gesCase.currentStage)
+    const agendada = stageAppointments.find((a) => a.status === 'agendada')
+    if (agendada) {
+      const prestacion = getPrestacion(stage, agendada.prestacionId)
+      return `Tienes una cita agendada para "${prestacion?.nombre ?? 'tu próxima prestación'}" el ${formatFullDate(agendada.date!)} a las ${agendada.time}. Revisa el detalle en la pestaña Citas.`
+    }
     const pending = findPendingPrestacion(stage, gesCase.currentStage, appointments)
     if (pending) {
-      return `Aún te falta agendar "${pending.nombre}". Puedes hacerlo desde la pestaña Agendar.`
+      return `Aún no tienes fecha asignada para "${pending.nombre}". Tu centro de salud te avisará cuando esté agendada — revisa la pestaña Citas para ver el estado.`
     }
-    const ultimaRealizada = [...appointments]
-      .filter((a) => a.status === 'realizada')
-      .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))[0]
-    if (ultimaRealizada) {
-      return `No tienes prestaciones pendientes por agendar en esta etapa. Tu última cita registrada fue el ${ultimaRealizada.date}.`
-    }
-    return 'No tienes citas pendientes por agendar en esta etapa. Puedes revisar el detalle en la pestaña Agendar.'
+    return 'No tienes citas pendientes en esta etapa. Puedes revisar tu historial completo en la pestaña Citas.'
   }
 
   // 5. Qué es GES en general / plazos legales
