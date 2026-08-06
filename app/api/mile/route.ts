@@ -40,7 +40,7 @@ export async function POST(request: Request) {
 
     // Instanciado dentro del try: si ANTHROPIC_API_KEY falta, el constructor puede
     // lanzar, y debe caer en el mismo fallback que cualquier otro error de la API.
-    const client = new Anthropic()
+    const client = new Anthropic({ timeout: 15_000, maxRetries: 1 })
 
     const response = await client.messages.create({
       model: 'claude-haiku-4-5',
