@@ -1,7 +1,7 @@
 'use client'
 
 import { Activity, BellRing, Info, CheckCheck } from 'lucide-react'
-import type { GesNotification, NotificationType } from '@/lib/ges-data'
+import type { GesNotification, NotificationType } from '@/lib/ges/types'
 import { formatRelative } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Card } from './card'

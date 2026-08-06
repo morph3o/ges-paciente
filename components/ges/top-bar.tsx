@@ -1,7 +1,7 @@
 'use client'
 
 import { Bell } from 'lucide-react'
-import { PATIENT } from '@/lib/ges-data'
+import { PATIENT } from '@/lib/ges/patients'
 
 export function TopBar({
   unread,

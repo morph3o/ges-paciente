@@ -9,12 +9,11 @@ import {
   TriangleAlert,
   CalendarDays,
 } from 'lucide-react'
-import {
-  AVAILABLE_DATES,
-  APPOINTMENTS,
-  HEALTH_CENTER,
-  STAGES,
-} from '@/lib/ges-data'
+import { CURRENT_CASE } from '@/lib/ges/cases'
+import { PATHOLOGIES } from '@/lib/ges/pathologies'
+import { CENTERS } from '@/lib/ges/centers'
+import { APPOINTMENTS, AVAILABLE_DATES } from '@/lib/ges/appointments'
+import { findPendingPrestacion, getPrestacion } from '@/lib/ges/scheduling'
 import { formatFullDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Card } from './card'
@@ -24,8 +23,14 @@ export function ScheduleView() {
   const [selectedTime, setSelectedTime] = useState<string | null>(null)
   const [confirmed, setConfirmed] = useState<{ date: string; time: string } | null>(null)
 
+  const pathology = PATHOLOGIES[CURRENT_CASE.pathologyId]
+  const stage = pathology.stages[CURRENT_CASE.currentStage]
+  const center = CENTERS[CURRENT_CASE.centerId]
+  const caseAppointments = APPOINTMENTS.filter((a) => a.caseId === CURRENT_CASE.id)
+  const pending = findPendingPrestacion(stage, CURRENT_CASE.currentStage, caseAppointments)
+  const realizada = caseAppointments.filter((a) => a.status === 'realizada')
+
   const activeDay = AVAILABLE_DATES.find((d) => d.date === selectedDate)!
-  const realizada = APPOINTMENTS.filter((a) => a.status === 'realizada')
 
   if (confirmed) {
     return (
@@ -37,8 +42,9 @@ export function ScheduleView() {
           </div>
           <h3 className="mt-4 font-display text-lg font-semibold">¡Hora confirmada!</h3>
           <p className="mt-1 text-sm text-muted-foreground text-pretty">
-            Reservaste tu toma de exámenes prequirúrgicos. Te enviaremos un recordatorio antes de la
-            cita.
+            {pending
+              ? `Reservaste tu cita para "${pending.nombre}". Te enviaremos un recordatorio antes de la cita.`
+              : 'Reservaste tu cita. Te enviaremos un recordatorio antes de la cita.'}
           </p>
 
           <div className="mt-5 space-y-2 rounded-2xl bg-secondary/50 p-4 text-left text-sm">
@@ -54,16 +60,18 @@ export function ScheduleView() {
             </div>
             <div className="flex items-start gap-2.5">
               <MapPin className="mt-0.5 size-4 shrink-0 text-primary" />
-              <span className="font-medium text-pretty">{HEALTH_CENTER.name}</span>
+              <span className="font-medium text-pretty">{center.name}</span>
             </div>
           </div>
 
-          <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-warning/40 bg-warning/15 p-3.5 text-left">
-            <TriangleAlert className="mt-0.5 size-5 shrink-0 text-warning-foreground" />
-            <p className="text-sm font-medium text-warning-foreground text-pretty">
-              Recuerda tu ayuno de 8 a 12 horas antes de la toma de muestras.
-            </p>
-          </div>
+          {pending?.prep?.highlight && (
+            <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-warning/40 bg-warning/15 p-3.5 text-left">
+              <TriangleAlert className="mt-0.5 size-5 shrink-0 text-warning-foreground" />
+              <p className="text-sm font-medium text-warning-foreground text-pretty">
+                {pending.prep.highlight}
+              </p>
+            </div>
+          )}
 
           <button
             type="button"
@@ -98,9 +106,9 @@ export function ScheduleView() {
               Por agendar
             </p>
             <p className="font-display text-sm font-semibold">
-              Toma de exámenes prequirúrgicos
+              {pending?.nombre ?? 'No tienes prestaciones pendientes por agendar'}
             </p>
-            <p className="text-xs text-muted-foreground">{STAGES[2].title}</p>
+            <p className="text-xs text-muted-foreground">{stage.title}</p>
           </div>
         </div>
       </Card>
@@ -194,22 +202,26 @@ export function ScheduleView() {
         <Card>
           <p className="mb-3 text-sm font-semibold">Citas anteriores</p>
           <ul className="space-y-3">
-            {realizada.map((a) => (
-              <li key={a.id} className="flex items-center gap-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-success/15 text-success">
-                  <CheckCircle2 className="size-5" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{a.type}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {a.date && formatFullDate(a.date)} · {a.time} hrs
-                  </p>
-                </div>
-                <span className="rounded-full bg-success/15 px-2.5 py-1 text-[11px] font-semibold text-success">
-                  Realizada
-                </span>
-              </li>
-            ))}
+            {realizada.map((a) => {
+              const aStage = pathology.stages[a.stageId]
+              const prestacion = getPrestacion(aStage, a.prestacionId)
+              return (
+                <li key={a.id} className="flex items-center gap-3">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-success/15 text-success">
+                    <CheckCircle2 className="size-5" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{prestacion?.nombre ?? 'Prestación'}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {a.date && formatFullDate(a.date)} · {a.time} hrs
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-success/15 px-2.5 py-1 text-[11px] font-semibold text-success">
+                    Realizada
+                  </span>
+                </li>
+              )
+            })}
           </ul>
         </Card>
       )}

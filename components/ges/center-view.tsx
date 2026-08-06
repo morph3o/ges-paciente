@@ -2,11 +2,13 @@
 
 import Image from 'next/image'
 import { MapPin, Phone, Clock, Building2, Info, Navigation } from 'lucide-react'
-import { HEALTH_CENTER, PATIENT } from '@/lib/ges-data'
+import { CURRENT_CASE } from '@/lib/ges/cases'
+import { CENTERS } from '@/lib/ges/centers'
+import { PATIENT } from '@/lib/ges/patients'
 import { Card } from './card'
 
 export function CenterView() {
-  const c = HEALTH_CENTER
+  const c = CENTERS[CURRENT_CASE.centerId]
   return (
     <div className="space-y-4">
       <div>
@@ -93,9 +95,7 @@ export function CenterView() {
           <Info className="size-5 shrink-0 text-info" />
           <div>
             <p className="font-display text-sm font-semibold text-foreground">Antes de asistir</p>
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground text-pretty">
-              {c.notes}
-            </p>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground text-pretty">{c.notes}</p>
           </div>
         </div>
       </Card>
@@ -107,7 +107,7 @@ export function CenterView() {
         <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
           <div>
             <dt className="text-xs text-muted-foreground">N° de caso</dt>
-            <dd className="font-medium">{PATIENT.caseNumber}</dd>
+            <dd className="font-medium">{CURRENT_CASE.caseNumber}</dd>
           </div>
           <div>
             <dt className="text-xs text-muted-foreground">Previsión</dt>
